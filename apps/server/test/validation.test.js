@@ -1,5 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import { Project } from '../src/models/index.js';
 import { contactBodySchema } from '../src/validators/contact.validator.js';
 import { loginBodySchema } from '../src/validators/auth.validator.js';
 import { projectBodySchema, projectQuerySchema } from '../src/validators/project.validator.js';
@@ -57,6 +58,13 @@ test('project validation derives internal fields for the simplified admin form',
   assert.equal(project.summary, 'A verified project description.');
   assert.equal(project.published, true);
   assert.equal(project.featured, true);
+});
+
+test('project model derives required fields when a legacy client omits them', async () => {
+  const project = new Project({ title: 'My New Project', description: 'A project description.' });
+  await project.validate();
+  assert.equal(project.slug, 'my-new-project');
+  assert.equal(project.summary, 'A project description.');
 });
 
 test('project query validation only accepts supported filters', () => {
