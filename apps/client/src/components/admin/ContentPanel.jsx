@@ -62,6 +62,7 @@ function getRequestError(error, fallback = 'Unable to save portfolio content.') 
   const response = error.response?.data;
   const issues = response?.details?.issues || [];
   if (issues.length) return `${response.message || 'Request validation failed.'} ${issues.map((issue) => `${issue.path || 'field'}: ${issue.message}`).join(' ')}`;
+  if (response?.details?.fields) return `${response.message || 'Request validation failed.'} ${Object.entries(response.details.fields).map(([field, message]) => `${field}: ${message}`).join(' ')}`;
   return response?.message || fallback;
 }
 

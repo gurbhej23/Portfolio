@@ -26,9 +26,15 @@ export function errorHandler(err, req, res, next) {
   } else if (err instanceof mongoose.Error.ValidationError) {
     statusCode = 400;
     message = 'Database validation failed.';
-    details = Object.fromEntries(
-      Object.entries(err.errors).map(([field, fieldError]) => [field, fieldError.message]),
-    );
+    details = {
+      fields: Object.fromEntries(
+        Object.entries(err.errors).map(([field, fieldError]) => [field, fieldError.message]),
+      ),
+      issues: Object.entries(err.errors).map(([field, fieldError]) => ({
+        path: field,
+        message: fieldError.message,
+      })),
+    };
   } else if (err?.code === 11000) {
     statusCode = 409;
     message = 'A record with the same unique value already exists.';

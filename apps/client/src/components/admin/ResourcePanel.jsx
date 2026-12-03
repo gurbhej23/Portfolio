@@ -2,6 +2,14 @@ import { useEffect, useState } from 'react';
 import { Edit3, LoaderCircle, Plus, Save, Trash2, X } from 'lucide-react';
 import api from '../../services/api';
 
+function getRequestError(error, fallback) {
+  const response = error.response?.data;
+  const issues = response?.details?.issues || [];
+  if (issues.length) return `${response.message || fallback} ${issues.map((issue) => `${issue.path || 'field'}: ${issue.message}`).join(' ')}`;
+  if (response?.details?.fields) return `${response.message || fallback} ${Object.entries(response.details.fields).map(([field, message]) => `${field}: ${message}`).join(' ')}`;
+  return response?.message || fallback;
+}
+
 function defaultValue(field) {
   if (field.type === 'checkbox') return false;
   if (field.type === 'file') return null;
@@ -67,14 +75,14 @@ function ResourcePanel({ resource, title, description, records, fields, onReload
       setState({ loading: false, error: '' });
       await onReload();
     } catch (error) {
-      setState({ loading: false, error: error.response?.data?.message || 'Unable to save this record.' });
+      setState({ loading: false, error: getRequestError(error, 'Unable to save this record.') });
     }
   }
 
   async function remove(record) {
     if (!window.confirm(`Delete ${record.title || record.name || record.company || record.institution || 'this record'}?`)) return;
     setState({ loading: true, error: '' });
-    try { await api.delete(`/admin/${resource}/${record._id}`); await onReload(); } catch (error) { setState({ loading: false, error: error.response?.data?.message || 'Unable to delete this record.' }); }
+    try { await api.delete(`/admin/${resource}/${record._id}`); await onReload(); } catch (error) { setState({ loading: false, error: getRequestError(error, 'Unable to delete this record.') }); }
     setState((current) => ({ ...current, loading: false }));
   }
 
