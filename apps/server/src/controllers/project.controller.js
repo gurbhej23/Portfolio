@@ -16,7 +16,7 @@ function normalizeProjectMedia(project, req) {
       return url.replace(/^https?:\/\/(localhost|127\.0\.0\.1)(?::\d+)?/i, normalizedPublicApiUrl);
     }
     if (url.startsWith('/uploads/')) return `${normalizedPublicApiUrl}${url}`;
-    if (env.NODE_ENV === 'production' && /^http:/i.test(url)) return url.replace(/^http:/i, 'https:');
+    if (normalizedPublicApiUrl.startsWith('https://') && /^http:/i.test(url)) return url.replace(/^http:/i, 'https:');
     return url;
   };
 

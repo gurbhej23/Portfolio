@@ -15,7 +15,7 @@ function normalizeMediaUrl(url, origin) {
     return url.replace(/^https?:\/\/(localhost|127\.0\.0\.1)(?::\d+)?/i, origin);
   }
   if (url.startsWith('/uploads/')) return `${origin}${url}`;
-  if (env.NODE_ENV === 'production' && /^http:/i.test(url)) return url.replace(/^http:/i, 'https:');
+  if (origin.startsWith('https://') && /^http:/i.test(url)) return url.replace(/^http:/i, 'https:');
   return url;
 }
 

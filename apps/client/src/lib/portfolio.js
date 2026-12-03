@@ -65,7 +65,7 @@ export function resolveMediaUrl(url) {
   if (url.startsWith('/uploads/')) {
     return `${serverOrigin}${url}`;
   }
-  if (import.meta.env.PROD && /^http:/i.test(url)) {
+  if ((import.meta.env.PROD || serverOrigin.startsWith('https://')) && /^http:/i.test(url)) {
     return url.replace(/^http:/i, 'https:');
   }
   return url;

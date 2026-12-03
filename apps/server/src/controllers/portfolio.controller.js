@@ -26,7 +26,7 @@ export async function getPortfolio(req, res) {
     if (url.startsWith('/uploads/')) {
       return `${publicApiUrl}${url}`;
     }
-    if (env.NODE_ENV === 'production' && /^http:/i.test(url)) return url.replace(/^http:/i, 'https:');
+    if (publicApiUrl.startsWith('https://') && /^http:/i.test(url)) return url.replace(/^http:/i, 'https:');
     return url;
   };
 
