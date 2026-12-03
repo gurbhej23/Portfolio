@@ -45,5 +45,5 @@ export async function logout(req, res) {
 
 export function currentUser(req, res) {
   res.set('Cache-Control', 'no-store');
-  res.json({ success: true, data: { user: serializeUser(req.user) } });
+  res.json({ success: true, data: { user: req.user ? serializeUser(req.user) : null } });
 }

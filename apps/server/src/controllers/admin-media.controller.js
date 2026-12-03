@@ -39,7 +39,8 @@ function publicMediaUrl(req, directoryName, filename) {
   const baseUrl = configuredBaseUrl && !(env.NODE_ENV === 'production' && configuredUrlIsLocal)
     ? configuredBaseUrl
     : requestBaseUrl;
-  return new URL(`/uploads/${directoryName}/${encodeURIComponent(filename)}`, `${baseUrl}/`).toString();
+  const publicBaseUrl = env.NODE_ENV === 'production' ? baseUrl.replace(/^http:/i, 'https:') : baseUrl;
+  return new URL(`/uploads/${directoryName}/${encodeURIComponent(filename)}`, `${publicBaseUrl}/`).toString();
 }
 
 function localMediaPath(mediaUrl, directoryName, directory) {

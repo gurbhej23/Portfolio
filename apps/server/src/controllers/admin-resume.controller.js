@@ -18,8 +18,14 @@ async function isPdfFile(filePath) {
 }
 
 function publicResumeUrl(req, filename) {
-  const baseUrl = (env.PUBLIC_API_URL || `${req.protocol}://${req.get('host')}`).replace(/\/+$/, '');
-  return new URL(`/uploads/resumes/${encodeURIComponent(filename)}`, `${baseUrl}/`).toString();
+  const requestBaseUrl = `${req.protocol}://${req.get('host')}`.replace(/\/+$/, '');
+  const configuredBaseUrl = (env.PUBLIC_API_URL || '').replace(/\/api\/?$/i, '').replace(/\/+$/, '');
+  const configuredUrlIsLocal = /^https?:\/\/(localhost|127\.0\.0\.1)(?::\d+)?$/i.test(configuredBaseUrl);
+  const baseUrl = configuredBaseUrl && !(env.NODE_ENV === 'production' && configuredUrlIsLocal)
+    ? configuredBaseUrl
+    : requestBaseUrl;
+  const publicBaseUrl = env.NODE_ENV === 'production' ? baseUrl.replace(/^http:/i, 'https:') : baseUrl;
+  return new URL(`/uploads/resumes/${encodeURIComponent(filename)}`, `${publicBaseUrl}/`).toString();
 }
 
 function localResumePath(resumeUrl) {

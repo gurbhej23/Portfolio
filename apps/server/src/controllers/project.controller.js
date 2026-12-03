@@ -9,12 +9,14 @@ function normalizeProjectMedia(project, req) {
   const publicApiUrl = configuredApiUrl && !(env.NODE_ENV === 'production' && configuredUrlIsLocal)
     ? configuredApiUrl
     : requestApiUrl;
+  const normalizedPublicApiUrl = publicApiUrl.replace(/^http:/i, env.NODE_ENV === 'production' ? 'https:' : 'http:');
   const replaceMediaUrl = (url) => {
     if (!url || typeof url !== 'string') return url;
     if (/^https?:\/\/(localhost|127\.0\.0\.1)(?::\d+)?/i.test(url)) {
-      return url.replace(/^https?:\/\/(localhost|127\.0\.0\.1)(?::\d+)?/i, publicApiUrl);
+      return url.replace(/^https?:\/\/(localhost|127\.0\.0\.1)(?::\d+)?/i, normalizedPublicApiUrl);
     }
-    if (url.startsWith('/uploads/')) return `${publicApiUrl}${url}`;
+    if (url.startsWith('/uploads/')) return `${normalizedPublicApiUrl}${url}`;
+    if (env.NODE_ENV === 'production' && /^http:/i.test(url)) return url.replace(/^http:/i, 'https:');
     return url;
   };
 

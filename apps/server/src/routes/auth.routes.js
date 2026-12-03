@@ -1,6 +1,6 @@
 import { Router } from 'express';
 import rateLimit from 'express-rate-limit';
-import { authenticate } from '../middleware/auth.middleware.js';
+import { authenticate, optionalAuthenticate } from '../middleware/auth.middleware.js';
 import { currentUser, login, logout } from '../controllers/auth.controller.js';
 import { validateBody } from '../middleware/validation.middleware.js';
 import { asyncHandler } from '../utils/async-handler.js';
@@ -21,6 +21,6 @@ const router = Router();
 
 router.post('/login', loginLimiter, validateBody(loginBodySchema), asyncHandler(login));
 router.post('/logout', authenticate, asyncHandler(logout));
-router.get('/me', authenticate, asyncHandler(currentUser));
+router.get('/me', optionalAuthenticate, asyncHandler(currentUser));
 
 export default router;

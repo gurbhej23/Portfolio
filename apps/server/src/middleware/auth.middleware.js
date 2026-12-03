@@ -32,6 +32,22 @@ export async function authenticate(req, res, next) {
   }
 }
 
+export async function optionalAuthenticate(req, res, next) {
+  try {
+    const token = getToken(req);
+    if (!token) {
+      req.user = null;
+      return next();
+    }
+    const payload = jwt.verify(token, env.JWT_SECRET);
+    const user = await AdminUser.findById(payload.sub).select('_id email role tokenVersion');
+    req.user = user && typeof payload.tv === 'number' && payload.tv === (user.tokenVersion ?? 0) ? user : null;
+  } catch {
+    req.user = null;
+  }
+  return next();
+}
+
 export function authorize(...roles) {
   return (req, res, next) => {
     if (!req.user || !roles.includes(req.user.role)) {

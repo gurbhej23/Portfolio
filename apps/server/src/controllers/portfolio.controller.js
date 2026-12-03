@@ -16,7 +16,7 @@ export async function getPortfolio(req, res) {
   const configuredUrlIsLocal = /^https?:\/\/(localhost|127\.0\.0\.1)(?::\d+)?$/i.test(configuredApiUrl);
   const publicApiUrl = (configuredApiUrl && !(env.NODE_ENV === 'production' && configuredUrlIsLocal)
     ? configuredApiUrl
-    : requestApiUrl);
+    : requestApiUrl).replace(/^http:/i, env.NODE_ENV === 'production' ? 'https:' : 'http:');
 
   const replaceLocalhost = (url) => {
     if (!url || typeof url !== 'string') return url;
@@ -26,6 +26,7 @@ export async function getPortfolio(req, res) {
     if (url.startsWith('/uploads/')) {
       return `${publicApiUrl}${url}`;
     }
+    if (env.NODE_ENV === 'production' && /^http:/i.test(url)) return url.replace(/^http:/i, 'https:');
     return url;
   };
 
