@@ -58,6 +58,21 @@ function localMediaPath(mediaUrl, directoryName, directory) {
   }
 }
 
+function slugFromTitle(title) {
+  return String(title || '')
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, '-')
+    .replace(/^-+|-+$/g, '')
+    .slice(0, 140) || 'project';
+}
+
+function requiredProjectFields(project) {
+  return {
+    slug: project.slug || slugFromTitle(project.title),
+    summary: project.summary || project.shortDescription || project.description?.slice(0, 300) || project.fullDescription?.slice(0, 300) || '',
+  };
+}
+
 async function validateUploadedImage(file) {
   let valid = false;
   try {
@@ -108,7 +123,7 @@ export async function uploadProjectImage(req, res) {
     ].filter(Boolean))];
     const updatedProject = await Project.findByIdAndUpdate(
       req.params.id,
-      { $set: { imageUrl, thumbnail: imageUrl, images } },
+      { $set: { ...requiredProjectFields(project), imageUrl, thumbnail: imageUrl, images } },
       { new: true, runValidators: true },
     ).lean();
     const previousFile = localMediaPath(project.imageUrl, 'projects', projectImagesDirectory);
@@ -146,7 +161,7 @@ export async function uploadProjectImages(req, res) {
     const thumbnail = project.thumbnail || project.imageUrl || imageUrls[0];
     const updatedProject = await Project.findByIdAndUpdate(
       req.params.id,
-      { $set: { imageUrl: project.imageUrl || thumbnail, thumbnail, images } },
+      { $set: { ...requiredProjectFields(project), imageUrl: project.imageUrl || thumbnail, thumbnail, images } },
       { new: true, runValidators: true },
     ).lean();
 
